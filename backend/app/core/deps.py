@@ -55,11 +55,21 @@ async def get_current_user(
         )
 
     user_id = payload.get("sub")
+    jti = payload.get("jti")
     if not user_id:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid authentication token.",
         )
+
+    if jti:
+        revoked = await db["revoked_tokens"].find_one({"jti": jti})
+        if revoked is not None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Token has been revoked. Please sign in again.",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
 
     user = await db["users"].find_one({"id": user_id})
     if user is None or not user.get("is_active", True):
@@ -68,7 +78,22 @@ async def get_current_user(
             detail="User account not found or deactivated.",
         )
 
+    user["_token_jti"] = jti
+    user["_token_exp"] = payload.get("exp")
     return user
+
+
+async def get_optional_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Any = Depends(get_db),
+) -> dict[str, Any] | None:
+    """Return authenticated user if a valid Bearer token is present, otherwise None."""
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        return None
+    try:
+        return await get_current_user(credentials=credentials, db=db)
+    except HTTPException:
+        return None
 
 
 def require_roles(*allowed_roles: Role):

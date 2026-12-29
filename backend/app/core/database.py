@@ -29,6 +29,13 @@ async def ensure_indexes(db: Any) -> None:
     await db["users"].create_index("org_id")
     await db["organizations"].create_index("slug", unique=True)
     await db["organizations"].create_index("status")
+    await db["refresh_tokens"].create_index("token_hash", unique=True)
+    await db["refresh_tokens"].create_index("user_id")
+    await db["revoked_tokens"].create_index("jti", unique=True)
+    await db["scans"].create_index("user_id")
+    await db["scans"].create_index("created_at")
+    await db["scans"].create_index("verdict")
+    await db["threat_cache"].create_index("cache_key", unique=True)
 
 
 async def close_mongo_connection() -> None:

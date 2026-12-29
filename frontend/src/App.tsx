@@ -4,10 +4,12 @@ import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AuthProvider } from './lib/auth';
 import { MotionPreferencesProvider } from './lib/motion';
 import { AuthPage } from './pages/AuthPage';
+import { HistoryPage } from './pages/HistoryPage';
 import { LandingPage } from './pages/LandingPage';
 import { ModulePage } from './pages/ModulePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { ScannerPage } from './pages/ScannerPage';
 
 export function App() {
   return (
@@ -45,46 +47,13 @@ export function App() {
                 }
               />
 
-              <Route
-                path="/scanner"
-                element={
-                  <ModulePage
-                    eyebrow="Threat Analysis"
-                    title="URL Scanner"
-                    description="Validate a URL, run the Random Forest phishing classifier, and enrich with cached VirusTotal and AbuseIPDB results."
-                    phase={4}
-                    stateKind="unconfigured"
-                    stateTitle="Scanner services not connected yet"
-                    stateDescription="SSRF-safe URL validation, the trained Random Forest model, and cached external threat feeds will be wired in Phase 4."
-                    plannedItems={[
-                      'Strict URL validation blocking internal/private network addresses',
-                      'Random Forest phishing prediction using URL-computable features only',
-                      'Cached VirusTotal and AbuseIPDB lookups with partial-result flags',
-                      'Composite risk score, verdict badge, and per-feature reasons',
-                    ]}
-                  />
-                }
-              />
+              <Route path="/scanner" element={<ScannerPage />} />
 
               <Route
                 path="/history"
                 element={
                   <ProtectedRoute>
-                    <ModulePage
-                      eyebrow="Audit & Records"
-                      title="Scan History"
-                      description="Search, filter, sort, paginate, and inspect past URL scan results and evidence breakdowns."
-                      phase={4}
-                      stateKind="empty"
-                      stateTitle="No scans recorded yet"
-                      stateDescription="Completed scans stored in MongoDB will be searchable and filterable here in Phase 4."
-                      plannedItems={[
-                        'Search by URL, domain, or verdict',
-                        'Filter by Safe, Suspicious, Malicious, or Partial',
-                        'Sort by date or risk score with pagination',
-                        'Detail drawer displaying full reasons and source statuses',
-                      ]}
-                    />
+                    <HistoryPage />
                   </ProtectedRoute>
                 }
               />

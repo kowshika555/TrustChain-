@@ -39,7 +39,8 @@ async def test_health_reports_unconfigured_future_services(client: AsyncClient):
     assert res.status_code == 200
     body = res.json()
     assert body["services"]["mongodb"] == "configured"
-    assert body["services"]["ml_model"] == "unconfigured"
+    assert body["services"]["ml_model"] in {"configured", "unconfigured"}
+    assert body["services"]["sepolia_rpc"] == "unconfigured"
 
 
 @pytest.mark.asyncio

@@ -7,9 +7,17 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from app.core.database import get_db
 from app.core.deps import get_current_user, serialize_user_doc
 from app.core.rate_limit import enforce_auth_rate_limit
-from app.core.security import create_access_token, hash_password, verify_password
+from app.core.security import (
+    create_access_token,
+    generate_refresh_token,
+    hash_password,
+    hash_token,
+    verify_password,
+)
 from app.models.auth import (
     LoginRequest,
+    LogoutRequest,
+    RefreshRequest,
     RegisterRequest,
     Role,
     TokenResponse,
@@ -25,6 +33,33 @@ async def _get_org_name(db: Any, org_id: str | None) -> str | None:
         return None
     org = await db["organizations"].find_one({"id": org_id})
     return org["name"] if org else None
+
+
+async def _issue_token_pair(db: Any, user: dict[str, Any]) -> TokenResponse:
+    access_token, expires_in, _ = create_access_token(
+        subject=user["id"],
+        role=user["role"],
+        email=user["email"],
+        org_id=user.get("org_id"),
+    )
+    raw_refresh, refresh_hash, expires_at = generate_refresh_token()
+    await db["refresh_tokens"].insert_one(
+        {
+            "id": str(uuid4()),
+            "user_id": user["id"],
+            "token_hash": refresh_hash,
+            "expires_at": expires_at,
+            "revoked": False,
+            "created_at": datetime.now(timezone.utc),
+        }
+    )
+    org_name = await _get_org_name(db, user.get("org_id"))
+    return TokenResponse(
+        access_token=access_token,
+        refresh_token=raw_refresh,
+        expires_in=expires_in,
+        user=UserPublic(**serialize_user_doc(user, org_name=org_name)),
+    )
 
 
 @router.post(
@@ -58,18 +93,7 @@ async def register(payload: RegisterRequest, db: Any = Depends(get_db)) -> Token
         "updated_at": now,
     }
     await db["users"].insert_one(user_doc)
-
-    token, expires_in = create_access_token(
-        subject=user_doc["id"],
-        role=user_doc["role"],
-        email=user_doc["email"],
-        org_id=None,
-    )
-    return TokenResponse(
-        access_token=token,
-        expires_in=expires_in,
-        user=UserPublic(**serialize_user_doc(user_doc)),
-    )
+    return await _issue_token_pair(db, user_doc)
 
 
 @router.post(
@@ -90,19 +114,49 @@ async def login(payload: LoginRequest, db: Any = Depends(get_db)) -> TokenRespon
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This account has been deactivated.",
         )
+    return await _issue_token_pair(db, user)
 
-    token, expires_in = create_access_token(
-        subject=user["id"],
-        role=user["role"],
-        email=user["email"],
-        org_id=user.get("org_id"),
+
+@router.post(
+    "/refresh",
+    response_model=TokenResponse,
+    dependencies=[Depends(enforce_auth_rate_limit("refresh"))],
+)
+async def refresh_tokens(payload: RefreshRequest, db: Any = Depends(get_db)) -> TokenResponse:
+    """Rotate a valid refresh token and return a new access + refresh token pair."""
+    token_hash = hash_token(payload.refresh_token)
+    stored = await db["refresh_tokens"].find_one({"token_hash": token_hash})
+    if stored is None or stored.get("revoked", False):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or revoked refresh token.",
+        )
+
+    expires_at = stored["expires_at"]
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if expires_at <= datetime.now(timezone.utc):
+        await db["refresh_tokens"].update_one(
+            {"id": stored["id"]}, {"$set": {"revoked": True}}
+        )
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token expired. Please sign in again.",
+        )
+
+    user = await db["users"].find_one({"id": stored["user_id"]})
+    if user is None or not user.get("is_active", True):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User account not found or deactivated.",
+        )
+
+    # Rotate: revoke the old refresh token before issuing the new pair
+    await db["refresh_tokens"].update_one(
+        {"id": stored["id"]},
+        {"$set": {"revoked": True, "revoked_at": datetime.now(timezone.utc)}},
     )
-    org_name = await _get_org_name(db, user.get("org_id"))
-    return TokenResponse(
-        access_token=token,
-        expires_in=expires_in,
-        user=UserPublic(**serialize_user_doc(user, org_name=org_name)),
-    )
+    return await _issue_token_pair(db, user)
 
 
 @router.get("/me", response_model=UserPublic)
@@ -115,6 +169,30 @@ async def get_me(
 
 
 @router.post("/logout")
-async def logout(_: dict[str, Any] = Depends(get_current_user)) -> dict[str, str]:
-    """Stateless JWT logout confirmation; client discards the bearer token."""
-    return {"message": "Signed out."}
+async def logout(
+    payload: LogoutRequest | None = None,
+    current_user: dict[str, Any] = Depends(get_current_user),
+    db: Any = Depends(get_db),
+) -> dict[str, str]:
+    """Revoke the current access token (via jti blocklist) and the provided refresh token."""
+    jti = current_user.get("_token_jti")
+    if jti:
+        existing = await db["revoked_tokens"].find_one({"jti": jti})
+        if existing is None:
+            await db["revoked_tokens"].insert_one(
+                {
+                    "jti": jti,
+                    "user_id": current_user["id"],
+                    "revoked_at": datetime.now(timezone.utc),
+                    "exp": current_user.get("_token_exp"),
+                }
+            )
+
+    if payload and payload.refresh_token:
+        refresh_hash = hash_token(payload.refresh_token)
+        await db["refresh_tokens"].update_one(
+            {"token_hash": refresh_hash, "user_id": current_user["id"]},
+            {"$set": {"revoked": True, "revoked_at": datetime.now(timezone.utc)}},
+        )
+
+    return {"message": "Signed out and tokens revoked."}

@@ -21,10 +21,13 @@ class Settings(BaseSettings):
 
     jwt_secret_key: str = "dev-only-change-me-in-env-at-least-32-chars"
     jwt_algorithm: str = "HS256"
-    jwt_access_token_expire_minutes: int = 60
+    jwt_access_token_expire_minutes: int = 30
+    jwt_refresh_token_expire_days: int = 7
 
     auth_rate_limit_max_attempts: int = 10
     auth_rate_limit_window_seconds: int = 60
+    scan_rate_limit_max_attempts: int = 30
+    scan_rate_limit_window_seconds: int = 60
 
     seed_admin_name: str = "TrustChain Super Admin"
     seed_admin_email: str = ""

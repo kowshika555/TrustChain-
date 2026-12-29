@@ -1,0 +1,294 @@
+{
+  "model_version": "rf-url-only-v1.0",
+  "trained_at": "2026-12-29T10:48:17.162390+00:00",
+  "dataset": {
+    "name": "PhiUSIIL Phishing URL Dataset (UCI #967)",
+    "source_url": "https://archive.ics.uci.edu/static/public/967/phiusiil+phishing+url+dataset.zip",
+    "total_unique_urls": 235370,
+    "phishing_count": 100520,
+    "legitimate_count": 134850,
+    "label_note": "PhiUSIIL uses 1=legitimate, 0=phishing; inverted to 1=phishing, 0=legitimate during training.",
+    "features_used": [
+      "url_length",
+      "hostname_length",
+      "path_length",
+      "query_length",
+      "num_dots",
+      "num_hyphens",
+      "num_underscores",
+      "num_slashes",
+      "num_question_marks",
+      "num_ampersands",
+      "num_equals",
+      "num_at",
+      "num_percent",
+      "num_digits",
+      "digit_ratio",
+      "is_https",
+      "has_ip_address",
+      "has_port",
+      "has_punycode",
+      "subdomain_count",
+      "query_param_count",
+      "path_depth",
+      "hostname_entropy",
+      "url_entropy",
+      "suspicious_keyword_count",
+      "has_suspicious_tld",
+      "brand_in_subdomain",
+      "has_double_slash_in_path",
+      "has_url_shortener"
+    ],
+    "feature_count": 29,
+    "url_only_guarantee": true
+  },
+  "split": {
+    "strategy": "GroupShuffleSplit by registrable domain",
+    "test_size": 0.2,
+    "random_state": 42,
+    "train_samples": 183151,
+    "test_samples": 52219,
+    "train_unique_domains": 135262,
+    "test_unique_domains": 33816,
+    "domain_overlap": 0
+  },
+  "metrics": {
+    "accuracy": 0.9966,
+    "precision": 0.9991,
+    "recall": 0.9939,
+    "f1": 0.9965,
+    "roc_auc": 0.9982,
+    "false_positive_rate": 0.0009
+  },
+  "confusion_matrix": {
+    "true_negatives": 26797,
+    "false_positives": 23,
+    "false_negatives": 154,
+    "true_positives": 25245
+  },
+  "legitimate_long_url_benchmark": {
+    "total_urls": 20,
+    "false_positives": 20,
+    "false_positive_rate": 1.0,
+    "results": [
+      {
+        "url": "https://github.com/fastapi/fastapi/blob/master/docs/en/docs/tutorial/security/oauth2-jwt.md?plain=1#L45",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/script-src?utm_source=docs&ref=search",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://stackoverflow.com/questions/60015000/how-to-configure-cors-in-fastapi-with-credentials?tab=votes&page=2",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Transport_Layer_Security?action=view&oldid=123456789#TLS_1.3",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://docs.python.org/3/library/urllib.parse.html?highlight=urlsplit#urllib.parse.urlsplit",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html?highlight=random+forest",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://www.google.com/search?q=random+forest+phishing+url+detection&hl=en&source=hp&oq=random+forest",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/azure/architecture/reference-architectures/identity/azure-ad?tabs=cli&pivots=production",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI&index=1",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://pypi.org/project/scikit-learn/1.6.1/?utm_medium=referral&source=pypi_search#description",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://www.npmjs.com/package/react-router-dom/v/6.28.1?activeTab=readme&ref=docs",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://etherscan.io/tx/0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef?tab=eventlog",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://www.amazon.com/dp/B08N5WRWNW/ref=sr_1_1?keywords=laptop&qid=1700000000&sr=8-1",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://aws.amazon.com/documentation/ec2/latest/userguide/concepts.html?icmpid=docs_ec2_console",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset?tab=files&page=1",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://react.dev/reference/react/useEffect?utm_source=learn&section=troubleshooting#my-effect-runs-twice",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://tailwindcss.com/docs/customizing-colors?ref=nav&section=using-css-variables",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://www.cloudflare.com/learning/ddos/what-is-a-ddos-attack/?utm_campaign=security_center&lang=en",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/?page=1&category=security",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      },
+      {
+        "url": "https://owasp.org/www-community/attacks/Server_Side_Request_Forgery?view=desktop&ref=cheatsheet",
+        "phishing_probability": 1.0,
+        "predicted_label": "phishing"
+      }
+    ]
+  },
+  "feature_importances": [
+    {
+      "feature": "is_https",
+      "importance": 0.43187
+    },
+    {
+      "feature": "num_slashes",
+      "importance": 0.168903
+    },
+    {
+      "feature": "path_length",
+      "importance": 0.12166
+    },
+    {
+      "feature": "digit_ratio",
+      "importance": 0.048661
+    },
+    {
+      "feature": "num_digits",
+      "importance": 0.045655
+    },
+    {
+      "feature": "url_length",
+      "importance": 0.033963
+    },
+    {
+      "feature": "path_depth",
+      "importance": 0.026241
+    },
+    {
+      "feature": "url_entropy",
+      "importance": 0.024869
+    },
+    {
+      "feature": "subdomain_count",
+      "importance": 0.020957
+    },
+    {
+      "feature": "has_suspicious_tld",
+      "importance": 0.020577
+    },
+    {
+      "feature": "hostname_entropy",
+      "importance": 0.017118
+    },
+    {
+      "feature": "hostname_length",
+      "importance": 0.014727
+    },
+    {
+      "feature": "num_dots",
+      "importance": 0.011967
+    },
+    {
+      "feature": "num_hyphens",
+      "importance": 0.008139
+    },
+    {
+      "feature": "suspicious_keyword_count",
+      "importance": 0.001906
+    },
+    {
+      "feature": "num_question_marks",
+      "importance": 0.001143
+    },
+    {
+      "feature": "query_length",
+      "importance": 0.000551
+    },
+    {
+      "feature": "query_param_count",
+      "importance": 0.000534
+    },
+    {
+      "feature": "brand_in_subdomain",
+      "importance": 0.000199
+    },
+    {
+      "feature": "num_underscores",
+      "importance": 0.000174
+    },
+    {
+      "feature": "num_equals",
+      "importance": 0.000145
+    },
+    {
+      "feature": "has_punycode",
+      "importance": 2.7e-05
+    },
+    {
+      "feature": "num_at",
+      "importance": 7e-06
+    },
+    {
+      "feature": "has_url_shortener",
+      "importance": 5e-06
+    },
+    {
+      "feature": "has_ip_address",
+      "importance": 2e-06
+    },
+    {
+      "feature": "num_ampersands",
+      "importance": 0.0
+    },
+    {
+      "feature": "num_percent",
+      "importance": 0.0
+    },
+    {
+      "feature": "has_port",
+      "importance": 0.0
+    },
+    {
+      "feature": "has_double_slash_in_path",
+      "importance": 0.0
+    }
+  ]
+}

@@ -7,7 +7,14 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { apiRequest, getStoredToken, setStoredToken } from './api';
+import {
+  apiRequest,
+  clearStoredTokens,
+  getStoredRefreshToken,
+  getStoredToken,
+  setStoredRefreshToken,
+  setStoredToken,
+} from './api';
 import type { UserRole } from '../types';
 
 export interface NotificationPreferences {
@@ -37,6 +44,7 @@ export interface AuthUser {
 
 interface TokenResponse {
   access_token: string;
+  refresh_token: string;
   token_type: string;
   expires_in: number;
   user: AuthUser;
@@ -71,7 +79,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const me = await apiRequest<AuthUser>('/auth/me');
       setUser(me);
     } catch {
-      setStoredToken(null);
+      clearStoredTokens();
       setUser(null);
     } finally {
       setLoading(false);
@@ -88,6 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify({ email, password }),
     });
     setStoredToken(res.access_token);
+    setStoredRefreshToken(res.refresh_token);
     setUser(res.user);
     return res.user;
   }, []);
@@ -98,6 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify({ name, email, password }),
     });
     setStoredToken(res.access_token);
+    setStoredRefreshToken(res.refresh_token);
     setUser(res.user);
     return res.user;
   }, []);
@@ -105,12 +115,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     try {
       if (getStoredToken()) {
-        await apiRequest('/auth/logout', { method: 'POST' });
+        await apiRequest('/auth/logout', {
+          method: 'POST',
+          body: JSON.stringify({ refresh_token: getStoredRefreshToken() }),
+        }, false);
       }
     } catch {
-      // Stateless logout still clears local token even if backend is unreachable.
+      // Clear local tokens even if the backend is temporarily unreachable.
     } finally {
-      setStoredToken(null);
+      clearStoredTokens();
       setUser(null);
     }
   }, []);
