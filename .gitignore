@@ -1,0 +1,44 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node / Frontend / Contracts
+node_modules/
+dist/
+dist-ssr/
+*.local
+.eslintcache
+coverage/
+
+# Hardhat / Solidity
+contracts/artifacts/
+contracts/cache/
+contracts/typechain-types/
+
+# Python / Backend / ML
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# ML datasets & large binaries (keep metadata JSONs tracked)
+ml/data/*.csv
+ml/data/*.zip
+ml/models/*.joblib
+ml/models/*.pkl
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
