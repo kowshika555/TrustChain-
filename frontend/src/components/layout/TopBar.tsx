@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { LogIn, Sparkles, UserCircle2, ZapOff } from 'lucide-react';
+import { LogIn, LogOut, Sparkles, UserCircle2, ZapOff } from 'lucide-react';
 import { BrandMark, StatusBadge } from '../ui';
 import { useMotionPreferences } from '../../lib/motion';
 import { formatRoleLabel } from '../../lib/utils';
@@ -7,10 +7,13 @@ import type { UserRole } from '../../types';
 
 interface TopBarProps {
   role: UserRole;
+  userName?: string | null;
+  onLogout?: () => void;
 }
 
-export function TopBar({ role }: TopBarProps) {
+export function TopBar({ role, userName, onLogout }: TopBarProps) {
   const { reducedMotion, toggleReducedMotion } = useMotionPreferences();
+  const isSignedIn = role !== 'guest';
 
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
@@ -42,9 +45,9 @@ export function TopBar({ role }: TopBarProps) {
           </button>
 
           <StatusBadge
-            tone="neutral"
-            label={formatRoleLabel(role)}
-            icon="shield-question"
+            tone={isSignedIn ? 'cyan' : 'neutral'}
+            label={isSignedIn && userName ? `${userName} · ${formatRoleLabel(role)}` : formatRoleLabel(role)}
+            icon={isSignedIn ? 'shield-check' : 'shield-question'}
             className="hidden sm:inline-flex"
           />
 
@@ -57,13 +60,24 @@ export function TopBar({ role }: TopBarProps) {
             <UserCircle2 className="h-4.5 w-4.5" aria-hidden="true" />
           </Link>
 
-          <Link
-            to="/auth"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-cyber-cyan/45 bg-cyber-cyan/15 px-3 py-1.5 text-xs font-semibold text-cyber-cyan transition-all hover:bg-cyber-cyan/25"
-          >
-            <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Sign in</span>
-          </Link>
+          {isSignedIn && onLogout ? (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-ink-secondary/30 bg-bg-elevated/70 px-3 py-1.5 text-xs font-semibold text-ink-primary transition-colors hover:border-cyber-threat/50 hover:text-cyber-threat"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Sign out</span>
+            </button>
+          ) : (
+            <Link
+              to="/auth"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-cyber-cyan/45 bg-cyber-cyan/15 px-3 py-1.5 text-xs font-semibold text-cyber-cyan transition-all hover:bg-cyber-cyan/25"
+            >
+              <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Sign in</span>
+            </Link>
+          )}
         </div>
       </div>
     </header>

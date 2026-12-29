@@ -1,17 +1,23 @@
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { TopBar } from './TopBar';
 import { CommandDock } from './CommandDock';
-import type { UserRole } from '../../types';
+import { useAuth } from '../../lib/auth';
 
 interface AppShellProps {
   children: ReactNode;
-  role?: UserRole;
 }
 
-export function AppShell({ children, role = 'guest' }: AppShellProps) {
+export function AppShell({ children }: AppShellProps) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, role, logout } = useAuth();
+
+  async function handleLogout() {
+    await logout();
+    navigate('/');
+  }
 
   return (
     <div className="relative flex min-h-screen flex-col bg-bg text-ink-primary">
@@ -33,7 +39,7 @@ export function AppShell({ children, role = 'guest' }: AppShellProps) {
         className="pointer-events-none fixed inset-0 -z-10 tc-grid-backdrop opacity-50"
       />
 
-      <TopBar role={role} />
+      <TopBar role={role} userName={user?.name} onLogout={handleLogout} />
 
       <main
         id="main-content"
@@ -52,11 +58,10 @@ export function AppShell({ children, role = 'guest' }: AppShellProps) {
 
       <footer className="mx-auto w-full max-w-7xl px-4 pb-24 text-center text-xs text-ink-secondary/75 sm:px-6">
         <div className="border-t border-ink-secondary/10 pt-5">
-          TrustChain — Cyber Threat Intelligence &amp; Phishing Protection Platform · Phase 2 Design Shell
+          TrustChain — Cyber Threat Intelligence &amp; Phishing Protection Platform · Phase 3 Auth &amp; RBAC
         </div>
       </footer>
 
-      {/* Role-aware command dock; in Phase 2 auth is not yet wired so we show public routes only on dock */}
       <CommandDock role={role} />
     </div>
   );
